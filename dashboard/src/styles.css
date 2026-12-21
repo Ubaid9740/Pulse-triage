@@ -64,7 +64,8 @@ h3 { font-size: 0.8125rem; font-weight: 700; color: var(--ink-2); margin: 0 0 8p
 .loading { display: flex; gap: 12px; align-items: center; justify-content: center; height: 100vh; font-size: 1.1rem; color: var(--muted); background: var(--bg); }
 .loading-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
 .loading-dot.is-offline { background: var(--amber); }
-.app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; min-height: 0; background: var(--bg); }
+.app { display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); height: 100vh; min-height: 0; background: var(--bg); }
+.app > * { min-width: 0; }   /* let the bars shrink to the window instead of widening the page */
 /* ───────────── buttons ───────────── */
 .btn, .actions button, .panel button, .option button, .chaos-row button, .weights-foot button, .inline-form button, button.small {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

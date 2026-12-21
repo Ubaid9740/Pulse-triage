@@ -45,7 +45,15 @@
           "locationWhenInUsePermission": "Pulse adds your position to reports and team pings."
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {

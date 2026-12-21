@@ -12,6 +12,14 @@ function ago(date) {
   return min < 1 ? "just now" : `${min} min ago`;
 }
 
+// "Volunteer · Sara"; without a name the app stores the role as the name, so show it once.
+function whoAmI({ role, name }) {
+  const roleText = label(role);
+  const title = roleText.charAt(0).toUpperCase() + roleText.slice(1);
+  const own = name && name.trim().toLowerCase() !== roleText.toLowerCase() && name.trim().toLowerCase() !== String(role).toLowerCase();
+  return own ? `${title} · ${name.trim()}` : title;
+}
+
 export default function HomeScreen({ go }) {
   const { settings, store, status, counts, syncNow } = useApp();
   const [syncing, setSyncing] = useState(false);
@@ -48,7 +56,7 @@ export default function HomeScreen({ go }) {
     subtitle: `Pass messages phone to phone · ${counts.waiting} waiting`, onPress: () => go("mesh") });
 
   return (
-    <Screen title="Pulse" subtitle={`${label(settings.role)}${settings.name ? ` · ${settings.name}` : ""}`}
+    <Screen title="Pulse" subtitle={whoAmI(settings)}
     right={<Pill tone={status.online ? "success" : "warning"} icon={status.online ? "wifi" : "wifiOff"} label={status.online ? "Online" : "Offline"} />}>
       {blocked &&
       <Notice tone="critical" icon="ban" title="This phone is blocked">
