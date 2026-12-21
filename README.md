@@ -3,7 +3,76 @@
 **Disaster warning, triage, and coordinated emergency dispatch — built to keep working with zero internet.**
 
 *CODE//CONNECT'26 — Problem 01.*  
-Architecture & System Design: [`System Design.pdf`](./System%20Design.pdf)
+Project brief: [`Pulse-Brief.pdf`](./Pulse-Brief.pdf)
+
+<p>
+  <a href="https://github.com/Ubaid9740/Pulse-triage/releases/latest/download/pulse.apk"><b>⬇ Download the Android app (APK)</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Ubaid9740/Pulse-triage/releases">All releases</a>
+  &nbsp;·&nbsp;
+  <a href="#run-a-command-post-with-the-apk">Run a command post with the APK</a>
+</p>
+
+## Screenshots
+
+**Command dashboard** (laptop)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/dashboard.jpg" alt="Map of Karachi with ranked rescue cases, shelters, teams and a Silent Zone" /><br/><sub><b>Live map and rescue queue</b>: cases ranked by priority points, zones, shelters and teams</sub></td>
+    <td><img src="docs/screenshots/case-detail.jpg" alt="A case explaining its priority score line by line" /><br/><sub><b>Why this score</b>: every point explained, two reports merged into one case</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dispatch.jpg" alt="Suggested boats for a case, ranked by travel time" /><br/><sub><b>Dispatch</b>: nearest suitable teams, with a warning when a team is needed elsewhere</sub></td>
+    <td><img src="docs/screenshots/alert-composer.jpg" alt="Alert composer with zones, shelters and a phone preview" /><br/><sub><b>New alert</b>: hard-hit and silent zones pre-picked, live phone preview</sub></td>
+  </tr>
+</table>
+
+**Field app** (phone)
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-setup.jpg" width="200" alt="Set up: helper, volunteer or rescue team" /><br/><sub><b>Set up</b>: pick a role</sub></td>
+    <td align="center"><img src="docs/screenshots/app-home.jpg" width="200" alt="Home with an active flood warning" /><br/><sub><b>Home</b>: active warning, report, sync</sub></td>
+    <td align="center"><img src="docs/screenshots/app-alert.jpg" width="200" alt="Signed flood warning with steps and shelters" /><br/><sub><b>Alert</b>: signed by the command post</sub></td>
+    <td align="center"><img src="docs/screenshots/app-report.jpg" width="200" alt="Report form with who needs help" /><br/><sub><b>Report</b>: saved first, sent when possible</sub></td>
+  </tr>
+</table>
+
+## Run a command post with the APK
+
+The laptop is the command post: it runs the server and the dashboard. Phones on the same Wi-Fi
+(or a phone hotspot, no internet needed) join it by scanning a QR code.
+
+1. **Laptop:** start the server (step 1 of the Quick Start below), build the dashboard once
+   (`cd dashboard; npm install; npm run build`), then open **http://localhost:8000**.
+2. **Phones:** install the APK from the [Download link](https://github.com/Ubaid9740/Pulse-triage/releases/latest/download/pulse.apk). If Android asks, allow your
+   browser to install unknown apps.
+3. In the dashboard, click **Phone setup**. On each phone open Pulse, choose **Volunteer** or
+   **Rescue team** and **Scan the setup QR**. Residents can tap **Start as Helper** instead.
+4. Try it: **Replay** plays a made-up flood in Karachi; **New alert** sends a signed warning to
+   every phone; reports from phones appear in the rescue queue within seconds.
+
+If the laptop's Wi-Fi address changes, phones scan the setup QR again. Windows may ask to let
+Python through the firewall the first time: allow it on private networks.
+
+The APK is a test build signed by Expo (EAS), not from the Play Store. There is no iOS build; on
+iPhone use Expo Go (step 3 of the Quick Start).
+
+### The AI message reader (optional, free)
+
+Texts, forwarded WhatsApps and call notes are read by keyword rules out of the box. With a free
+Google Gemini key the server also reads them with AI (for example *"hum 6 log chhat pe hain, nani
+ki saans phool rahi hai"* becomes 6 people, elderly, oxygen). Get a key at
+aistudio.google.com/apikey, then in `server/.env` (copy `server/.env.example`, never commit it):
+
+```
+GEMINI_API_KEY=your-key
+PT_AI=on
+```
+
+The free tier allows 15 requests a minute; the server paces itself to 14 and the keyword rules
+carry on whenever the AI is busy or offline.
 
 ---
 
@@ -35,7 +104,7 @@ Architecture & System Design: [`System Design.pdf`](./System%20Design.pdf)
 | :--- | :--- | :--- | :--- |
 | **Server** | Python 3.11+, FastAPI, SQLite WAL | [`server/`](./server/) | Incident scoring engine, device key authentication, packet ingestion, team tracking, and Silent Zone detection. |
 | **Dashboard** | React 18, Vite, Leaflet | [`dashboard/`](./dashboard/) | Command post map, real-time case triage, dispatch suggestions, alert broadcasting, and resource tracking. |
-| **Field App** | React Native, Expo SDK 57 | [`field/`](./field/) | Citizen & rescuer mobile app with redesigned unified UI. Works 100% offline; relays packets phone-to-phone via QR mesh. |
+| **Field App** | React Native, Expo SDK 58 | [`field/`](./field/) | Citizen & rescuer mobile app with redesigned unified UI. Works 100% offline; relays packets phone-to-phone via QR mesh. |
 | **Shared** | JSON Schemas, Multi-hazard profiles | [`shared/`](./shared/) | Contract specifications for flood, heat, earthquake, packets, and triage weights. |
 | **Scenario** | Python simulation tools | [`scenario/`](./scenario/) | Automated scenario replay, synthetic load generator, and chaos testing suite. |
 
@@ -83,7 +152,7 @@ Architecture & System Design: [`System Design.pdf`](./System%20Design.pdf)
 ## System Requirements
 
 - **Runtime:** Python 3.11+, Node.js 18+ (or 20+), Git, and PowerShell.
-- **Mobile Device:** Physical Android phone or iPhone running **Expo Go** (connected to the same Wi-Fi / subnet).
+- **Mobile Device:** Android phone with the [APK](https://github.com/Ubaid9740/Pulse-triage/releases/latest/download/pulse.apk), or an Android phone / iPhone running **Expo Go** (SDK 58), on the same Wi-Fi / subnet.
 - **Computer:** Windows, macOS, or Linux (laptop functions as the Command Post).
 
 ---
@@ -135,7 +204,7 @@ npx expo start -c
 
 ## Running Verification Tests
 
-- **Backend Pytest Suite (245 tests):**
+- **Backend Pytest Suite (247 tests):**
   ```powershell
   cd server
   python -m pytest

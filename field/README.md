@@ -80,3 +80,4 @@ function and feed it the peer's messages); what is missing is the transport:
 Until then the QR hand-off on the Mesh and QR screen carries messages between phones, one signed
 packet per code. A dev or release build that talks to `http://` addresses also needs cleartext
 traffic allowed (expo-build-properties `android.usesCleartextTraffic`); Expo Go already allows it.
+This app has it on in `app.json`, so the APK reaches a laptop command post at `http://192.168.x.x:8000`.
