@@ -1,5 +1,6 @@
 // Settings: what this phone knows about the command post, and starting over.
-import { Alert as Confirm, StyleSheet, Text, View } from "react-native";
+import Confirm from "../shell/confirm";
+import { StyleSheet, Text, View } from "react-native";
 import { useApp } from "../shell/AppState";
 import { Button, Fact, Muted, Pill, Screen, Section, T } from "../shell/ui";
 import Icon from "../shell/Icon";

@@ -25,9 +25,10 @@ from .profiles import Profiles, parse_token
 NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
                 "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "a couple": 2}
 _NUM = r"(\d{1,3}|" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True)) + r")"
-_PEOPLE = [re.compile(_NUM + r"\s+(?:people|persons|person|of us|family members|residents)\b"),
+# Texting shorthand counts too: "8 ppl", "we r 8", "we're 8".
+_PEOPLE = [re.compile(_NUM + r"\s+(?:people|persons|person|ppl|pple|of us|family members|residents)\b"),
            re.compile(r"\bfamily of\s+" + _NUM + r"\b"),
-           re.compile(r"\bwe are\s+" + _NUM + r"\b")]
+           re.compile(r"\b(?:we are|we r|we're|we re)\s+" + _NUM + r"\b")]
 _GROUPS = re.compile(_NUM + r"\s+(?:adults?|kids?|children|child|babies|baby|men|man|women|woman|elderly|old people)\b")
 _PLACE_NUMBER = re.compile(r"\b(?:house|flat|apartment|block|building|plot|room)\s*(?:no\.?\s*|number\s*)?\d+[a-z]?\b")
 _PLACE_NEAR = re.compile(r"\b(?:near|behind|opposite|next to|in front of|beside|across from)\s+(?:the\s+)?"

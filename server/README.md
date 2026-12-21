@@ -124,7 +124,7 @@ this server only (stored in settings).
 
 Free text read by keywords (pasted messages, a call-taker's note when the form was left empty)
 is also queued for the AI reader (`ai_reader.py`): 4 workers ask the provider in constants `ai`
-(`gemini-2.5-flash` by default, or `claude-haiku-5-5`; `ai_backends.py`) for the profile's fields with a fixed instruction and a JSON schema built from the
+(`gemini-flash-lite-latest` by default, or `claude-haiku-5-5`; `ai_backends.py`) for the profile's fields with a fixed instruction and a JSON schema built from the
 profiles, so the answer always parses. One try, 4 s: a slow or failed call leaves the keyword
 reading. The answer is checked against the profile, cached by a hash of the text (`ai_cache`
 table; a replayed or duplicate message costs nothing), and replaces the keyword reading: the

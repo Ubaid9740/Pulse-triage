@@ -1,7 +1,8 @@
 // 4. Report form: what's happening, for whom, how many, who they are, the disaster's own
 // questions, a note, a landmark and GPS. Send saves it at once, even with no signal.
 import { useEffect, useState } from "react";
-import { Alert as Confirm, StyleSheet, Switch, Text, View } from "react-native";
+import Confirm from "../shell/confirm";
+import { StyleSheet, Switch, Text, View } from "react-native";
 import { useApp } from "../shell/AppState";
 import { Button, Chip, Err, Field, Input, Muted, Notice, Pill, Row, Screen, Section, Stepper, T } from "../shell/ui";
 import { label, questions, urgencyHint } from "../core/rules.js";

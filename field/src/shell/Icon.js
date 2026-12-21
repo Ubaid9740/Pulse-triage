@@ -1,5 +1,6 @@
 // Line icons drawn with react-native-svg (already a dependency through react-native-qrcode-svg),
 // the same 24px / 2px-stroke set the command dashboard uses. No icon package needed.
+import { Platform } from "react-native";
 import Svg, { Path } from "react-native-svg";
 
 const circle = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
@@ -44,10 +45,16 @@ const PATHS = {
   edit: ["M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"]
 };
 
+// Icons are decoration: screen readers skip them. On the web the SVG takes aria-hidden; the native
+// props would reach the DOM as unknown attributes and React warns about them.
+const HIDDEN = Platform.OS === "web"
+  ? { "aria-hidden": true }
+  : { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" };
+
 export default function Icon({ name, size = 20, color = "#0F1B2D", strokeWidth = 2 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth}
-    strokeLinecap="round" strokeLinejoin="round" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    strokeLinecap="round" strokeLinejoin="round" {...HIDDEN}>
       {(PATHS[name] || []).map((d, i) => <Path key={i} d={d} />)}
     </Svg>);
 }

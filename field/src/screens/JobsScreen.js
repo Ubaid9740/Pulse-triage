@@ -1,7 +1,8 @@
 // 6. Jobs (volunteers and rescue teams): the job, its distance, conditions and first-aid tips;
 // On my way, Arrived, Done (the outcome form) and Can't reach; Ready, Out of service and fuel.
 import { useEffect, useState } from "react";
-import { Alert as Confirm, StyleSheet, Text, View } from "react-native";
+import Confirm from "../shell/confirm";
+import { StyleSheet, Text, View } from "react-native";
 import { jobsFor, openJob, useApp } from "../shell/AppState";
 import { Button, Chip, Err, Fact, Field, Input, Muted, Notice, Pill, Row, Screen, Section, Stepper, T } from "../shell/ui";
 import Icon from "../shell/Icon";

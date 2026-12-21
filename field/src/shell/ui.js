@@ -71,7 +71,7 @@ export function Button({ title, onPress, kind = "plain", disabled, big, style, i
 // A choice. `single` makes it read as a radio button to screen readers.
 export function Chip({ label, on, onPress, single }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole={single ? "radio" : "checkbox"}
+    <Pressable onPress={onPress} accessibilityRole={single ? "radio" : "checkbox"} accessibilityLabel={label}
     accessibilityState={single ? { selected: !!on } : { checked: !!on }}
     style={({ pressed }) => [s.chip, on && s.chipOn, pressed && s.pressedSoft]}>
       {on ? <Icon name="check" size={16} color="#FFFFFF" strokeWidth={2.6} /> : null}

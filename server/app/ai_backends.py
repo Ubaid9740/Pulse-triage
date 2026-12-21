@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import copy
 import logging
+import threading
+import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 
@@ -27,6 +30,35 @@ def _why(exc: Exception) -> str:
     return f"{type(exc).__name__}: {exc}"[:200]
 
 
+class RateLimit:
+    """At most `per_minute` requests in any 60 s; a caller over the limit waits for a free slot.
+    The Gemini free tier allows 15 a minute: without this a backlog fires in a burst, gets 429,
+    drops the AI offline and the queue starts over. None or 0 means no limit (paid keys)."""
+
+    def __init__(self, per_minute: int | None, clock=time.monotonic, sleep=time.sleep):
+        self.per_minute = per_minute or 0
+        self._clock, self._sleep = clock, sleep
+        self._sent: deque[float] = deque()
+        self._lock = threading.Lock()
+
+    def wait(self) -> float:
+        """Block until a request may go; returns the seconds waited."""
+        if not self.per_minute:
+            return 0.0
+        waited = 0.0
+        while True:
+            with self._lock:
+                now = self._clock()
+                while self._sent and now - self._sent[0] >= 60:
+                    self._sent.popleft()
+                if len(self._sent) < self.per_minute:
+                    self._sent.append(now)
+                    return waited
+                pause = 60 - (now - self._sent[0]) + 0.05
+            self._sleep(pause)
+            waited += pause
+
+
 class GeminiBackend:
     """The Gemini API refuses a request deadline under 10 s, so the request gets
     ai.gemini_min_deadline_s and the reader waits only ai.timeout_s for it in a thread; a late
@@ -38,6 +70,7 @@ class GeminiBackend:
         self.model = rules["gemini_model"]
         self._client = client
         self._pool = ThreadPoolExecutor(max_workers=2 * rules["workers"], thread_name_prefix="gemini")
+        self.limit = RateLimit(rules.get("gemini_rpm"))
 
     @property
     def client(self):
@@ -73,8 +106,13 @@ class GeminiBackend:
         config = {"system_instruction": system, "response_mime_type": "application/json",
                   "response_json_schema": self.schema(schema), "max_output_tokens": self.rules["max_tokens"],
                   "http_options": self._http()}
-        if self.rules.get("gemini_thinking_budget") is not None:
+        # Current Gemini models take thinking_level and refuse thinking_budget (400 INVALID_ARGUMENT);
+        # thinking_budget is kept only for older models that still need it.
+        if self.rules.get("gemini_thinking_level"):
+            config["thinking_config"] = {"thinking_level": self.rules["gemini_thinking_level"]}
+        elif self.rules.get("gemini_thinking_budget") is not None:
             config["thinking_config"] = {"thinking_budget": self.rules["gemini_thinking_budget"]}
+        self.limit.wait()                              # outside the timeout: pacing is not slowness
         try:
             client = self.client
             future = self._pool.submit(client.models.generate_content, model=self.model, contents=prompt, config=config)

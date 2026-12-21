@@ -1,6 +1,7 @@
 // 5. Welfare check: "I checked on someone": who or where, then Safe, Needs help or Not found.
 import { useEffect, useState } from "react";
-import { Alert as Confirm, Pressable, StyleSheet, Text, View } from "react-native";
+import Confirm from "../shell/confirm";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useApp } from "../shell/AppState";
 import { Button, Err, Field, Input, Muted, Notice, Screen, Section, T, TONES } from "../shell/ui";
 import Icon from "../shell/Icon";

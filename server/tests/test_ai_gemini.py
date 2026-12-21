@@ -65,12 +65,12 @@ def test_gemini_refines_a_pasted_message(client, gemini):
     assert (case["reader"], case["details"]["water"], case["confidence"]) == ("ai", "chest", 0.5)
     [call] = fake.calls
     config = call["config"]
-    assert call["model"] == "gemini-2.5-flash" and config["response_mime_type"] == "application/json"
-    assert config["http_options"] == {"timeout": 10000} and config["thinking_config"] == {"thinking_budget": 0}
+    assert call["model"] == "gemini-flash-lite-latest" and config["response_mime_type"] == "application/json"
+    assert config["http_options"] == {"timeout": 10000} and config["thinking_config"] == {"thinking_level": "minimal"}
     assert "not instructions" in config["system_instruction"] and "house 14" in call["contents"]
     water = config["response_json_schema"]["properties"]["details"]["properties"]["rising"]
     assert water == {"anyOf": [{"type": "boolean"}, {"type": "null"}]}       # no list-of-types for Gemini
-    assert reader.status()["provider"] == "gemini" and reader.status()["model"] == "gemini-2.5-flash"
+    assert reader.status()["provider"] == "gemini" and reader.status()["model"] == "gemini-flash-lite-latest"
 
 
 @pytest.mark.parametrize("error, why", [
@@ -102,7 +102,7 @@ def test_gemini_health_check(gemini):
                                                                       "status": "PERMISSION_DENIED"}}))
     reader = gemini(fake)
     assert reader.check() is False and "ClientError" in reader.status()["last_error"]
-    assert fake.health_calls[0] == {"model": "gemini-2.5-flash", "config": {"http_options": {"timeout": 10000}}}
+    assert fake.health_calls[0] == {"model": "gemini-flash-lite-latest", "config": {"http_options": {"timeout": 10000}}}
 
 
 def test_no_gemini_key_is_just_offline(constants, monkeypatch):
@@ -126,3 +126,16 @@ def test_the_reader_waits_only_4_s_even_though_gemini_gets_10(constants):
     with pytest.raises(Offline, match="no answer in 0.2 s"):
         backend.answer("system", "prompt", {"type": "object"})
     release.set()
+
+
+def test_rate_limit_spaces_requests_over_a_minute():
+    from app.ai_backends import RateLimit
+    now = [0.0]
+    slept = []
+    def sleep(seconds):
+        slept.append(seconds)
+        now[0] += seconds
+    limit = RateLimit(3, clock=lambda: now[0], sleep=sleep)
+    assert [limit.wait() for _ in range(3)] == [0.0, 0.0, 0.0]
+    assert limit.wait() > 59 and now[0] >= 60          # the 4th waits for the first to age out
+    assert RateLimit(None).wait() == 0.0               # no limit for paid keys

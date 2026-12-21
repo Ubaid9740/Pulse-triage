@@ -183,8 +183,10 @@
   "ai": {
     "_provider": "gemini (GEMINI_API_KEY) or claude (ANTHROPIC_API_KEY); PT_AI_PROVIDER overrides",
     "provider": "gemini",
-    "gemini_model": "gemini-2.5-flash",
-    "gemini_thinking_budget": 0,
+    "gemini_model": "gemini-flash-lite-latest",
+    "gemini_thinking_level": "minimal",
+    "_gemini_rpm": "requests a minute the server allows itself; the free tier allows 15. null for paid keys",
+    "gemini_rpm": 14,
     "gemini_min_deadline_s": 10,
     "claude_model": "claude-haiku-5-5",
     "timeout_s": 4,

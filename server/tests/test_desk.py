@@ -24,6 +24,12 @@ def test_reads_house_14(reader):
     assert (r.people, r.landmark) == (1, "behind the green mosque, house 14")
 
 
+def test_counts_people_in_texting_shorthand(reader):
+    assert reader.read("we r 8 ppl on roof baby with us water still rising").people == 8
+    assert reader.read("we're 3, water at the door").people == 3
+    assert reader.read("water upto knee, rising slowly, 4 ppl incl old mother").people == 4
+
+
 def test_reads_heat_and_earthquake(reader):
     heat = reader.read("My grandmother is confused and very hot, no fan, family of 5")
     assert heat.hazard == "heat" and heat.people == 5
